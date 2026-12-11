@@ -206,7 +206,7 @@ export class StudentsRepository {
 
   async getRelationsForJsonField(name: string) {
     return await prisma.student.findMany({
-      where: { json: { path: name, not: DbNull } },
+      where: { json: { path: [name], not: DbNull } },
       select: { id: true, json: true },
     });
   }
