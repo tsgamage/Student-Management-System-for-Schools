@@ -1,5 +1,3 @@
-import path from "node:path";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
 import {
   academicYears,
@@ -17,10 +15,15 @@ import {
   subjects,
   teachers,
 } from "./mock-data";
+import { PrismaNeon } from "@prisma/adapter-neon";
+import { config } from "dotenv";
 
-const adapter = new PrismaBetterSqlite3({
-  url: path.join(process.cwd(), "dev.db"),
+config();
+
+const adapter = new PrismaNeon({
+  connectionString: process.env.DATABASE_URL,
 });
+
 const prisma = new PrismaClient({ adapter });
 
 function getId(ids: Map<string, string>, sourceId: string, model: string) {
@@ -137,9 +140,7 @@ async function seed() {
   logStageStart("classes", classes.length);
   for (const classroom of classes) {
     const gradeLevelId = getId(gradeIds, classroom.gradeLevelRef, "grade");
-    const classTeacherId = classroom.classTeacherId
-      ? getId(teacherIds, classroom.classTeacherId, "teacher")
-      : null;
+    const classTeacherId = classroom.classTeacherId ? getId(teacherIds, classroom.classTeacherId, "teacher") : null;
     const saved = await prisma.class.upsert({
       where: { id: classroom.id },
       create: {
@@ -204,7 +205,14 @@ async function seed() {
     const classId = getId(classIds, enrollment.classId, "class");
     const saved = await prisma.enrollment.upsert({
       where: { classId_studentId: { studentId, classId } },
-      create: { id: enrollment.id, studentId, classId, classIndex: enrollment.classIndex, status: enrollment.status, joinedOn: enrollment.joinedOn },
+      create: {
+        id: enrollment.id,
+        studentId,
+        classId,
+        classIndex: enrollment.classIndex,
+        status: enrollment.status,
+        joinedOn: enrollment.joinedOn,
+      },
       update: {
         classId,
         classIndex: enrollment.classIndex,
@@ -218,16 +226,8 @@ async function seed() {
 
   logStageStart("enrollment subjects", enrollmentSubjects.length);
   for (const enrollmentSubject of enrollmentSubjects) {
-    const enrollmentId = getId(
-      enrollmentIds,
-      enrollmentSubject.enrollmentId,
-      "enrollment",
-    );
-    const classSubjectId = getId(
-      classSubjectIds,
-      enrollmentSubject.classSubjectId,
-      "class subject",
-    );
+    const enrollmentId = getId(enrollmentIds, enrollmentSubject.enrollmentId, "enrollment");
+    const classSubjectId = getId(classSubjectIds, enrollmentSubject.classSubjectId, "class subject");
     const mediumId = getId(mediumIds, enrollmentSubject.mediumId, "medium");
     await prisma.enrollmentSubject.upsert({
       where: { enrollmentId_classSubjectId: { enrollmentId, classSubjectId } },
