@@ -21,35 +21,39 @@ export default async function ExamsDetails() {
   let stream: IStreamListItem | null = null;
   let exams: IExamListItem[] = [];
 
-  try {
-    if (gradeId) grade = await rpcClient.grade.getListItemById({ gradeId });
-  } catch (err) {
-    console.error("Failed to load grades:", err);
+  const [gradeRes, activeYearRes] = await Promise.allSettled([
+    gradeId ? rpcClient.grade.getListItemById({ gradeId }) : Promise.resolve(null),
+    rpcClient.academicYear.getActiveYear(),
+  ]);
+
+  if (gradeRes.status === "rejected") {
+    console.error("Failed to load grades:", gradeRes.reason);
     redirect("/setup/exams");
   }
+  grade = gradeRes.value;
 
-  try {
-    if (grade?.useStreams && streamId) stream = await rpcClient.stream.getListItemById({ streamId });
-  } catch (err) {
-    console.error("Failed to load grades:", err);
-    redirect("/setup/exams");
-  }
-
-  try {
-    activeYear = await rpcClient.academicYear.getActiveYear();
-  } catch (err) {
-    console.error("Failed to load active year:", err);
+  if (activeYearRes.status === "rejected") {
+    console.error("Failed to load active year:", activeYearRes.reason);
     redirect("/setup");
   }
+  activeYear = activeYearRes.value;
 
-  if (gradeId) {
-    try {
-      exams = await rpcClient.exam.getList({ gradeId, streamId: streamId ?? undefined });
-    } catch (err) {
-      console.error("Failed to load exams list:", err);
-      redirect("/setup");
-    }
+  const [streamRes, examsRes] = await Promise.allSettled([
+    grade?.useStreams && streamId ? rpcClient.stream.getListItemById({ streamId }) : Promise.resolve(null),
+    gradeId ? rpcClient.exam.getList({ gradeId, streamId: streamId ?? undefined }) : Promise.resolve([]),
+  ]);
+
+  if (streamRes.status === "rejected") {
+    console.error("Failed to load stream:", streamRes.reason);
+    redirect("/setup/exams");
   }
+  stream = streamRes.value;
+
+  if (examsRes.status === "rejected") {
+    console.error("Failed to load exams list:", examsRes.reason);
+    redirect("/setup");
+  }
+  exams = examsRes.value;
 
   if (!grade) {
     return (

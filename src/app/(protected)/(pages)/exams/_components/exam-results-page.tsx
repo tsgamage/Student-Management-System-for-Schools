@@ -22,8 +22,10 @@ async function ResultsContent({ exam }: { exam: IExamListItem }) {
   let classesWithSubjects: IClassListWithSubjectsItem[] | null = null;
 
   try {
-    results = await rpcClient.exam.getTopResults({ examId: exam.id });
-    classesWithSubjects = await rpcClient.class.getListWithSubjects({ gradeId: exam.gradeLevel.id });
+    [results, classesWithSubjects] = await Promise.all([
+      rpcClient.exam.getTopResults({ examId: exam.id }),
+      rpcClient.class.getListWithSubjects({ gradeId: exam.gradeLevel.id }),
+    ]);
   } catch (error) {
     return (
       <ErrorState

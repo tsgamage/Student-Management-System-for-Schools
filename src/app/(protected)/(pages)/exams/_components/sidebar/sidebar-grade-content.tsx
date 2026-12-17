@@ -7,6 +7,7 @@ import {
 } from "@/components/shadcn/sidebar";
 import { ArrowLeftIcon, GraduationCapIcon } from "lucide-react";
 import { TypographyH1, TypographyP } from "@/components/ui/typography";
+import { IAcademicYear } from "@/features/academic-years";
 import { IGradeListItemForYear } from "@/features/grades";
 import { Button } from "@/components/shadcn/button";
 import SidebarGradeButton from "./sidebar-grade-button";
@@ -14,12 +15,18 @@ import EmptyState from "@/components/ui/empty-state";
 import Link from "next/link";
 import YearBatchSelectorDialog from "../../../_components/year-batch-selector-dialog";
 
-export default function SidebarGradeContent({ grades }: { grades: IGradeListItemForYear[] }) {
+export default function SidebarGradeContent({
+  grades,
+  year,
+}: {
+  grades: IGradeListItemForYear[];
+  year?: IAcademicYear | null;
+}) {
   return (
     <>
       <SidebarHeader>
         <TypographyH1>Exams</TypographyH1>
-        <YearBatchSelectorDialog allow={{ batch: false }} />
+        <YearBatchSelectorDialog allow={{ batch: false }} initialYear={year} />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup className="flex-1">

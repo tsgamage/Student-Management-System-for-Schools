@@ -63,16 +63,18 @@ export default async function page({ searchParams }: PageProps<"/exams">) {
   let examSubjects: IExamSubject[] | null = null;
 
   try {
-    if (examId) {
-      examDetails = await rpcClient.exam.getListItemById({ examId });
-    }
-
     if (yearId && gradeId && classId && examId) {
-      activeYear = await rpcClient.academicYear.getActiveYear();
-      examDataForClass = await rpcClient.exam.getExamDataForClass({ classId, examId });
-      studentsWithEnrolledSubjects = await rpcClient.student.getListForClassWithSubjects({ classId });
-      classSubjects = await rpcClient.class.getSubjectsById({ id: classId });
-      examSubjects = await rpcClient.exam.getExamSubjects({ examId });
+      [examDetails, activeYear, examDataForClass, studentsWithEnrolledSubjects, classSubjects, examSubjects] =
+        await Promise.all([
+          rpcClient.exam.getListItemById({ examId }),
+          rpcClient.academicYear.getActiveYear(),
+          rpcClient.exam.getExamDataForClass({ classId, examId }),
+          rpcClient.student.getListForClassWithSubjects({ classId }),
+          rpcClient.class.getSubjectsById({ id: classId }),
+          rpcClient.exam.getExamSubjects({ examId }),
+        ]);
+    } else if (examId) {
+      examDetails = await rpcClient.exam.getListItemById({ examId });
     }
   } catch {
     redirect("/exams", "replace");

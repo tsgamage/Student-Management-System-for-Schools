@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { IQueryParams } from "@/lib/filter";
 import { UserRepository } from "./user.repository";
 import { IUser, IUserAllowList, IUserProfile } from "./user.types";
@@ -47,11 +48,7 @@ export class UserService {
     }));
   }
 
-  async getAllowListByUsername(username: string): Promise<IUserAllowList> {
-    if (!username) {
-      throw new usernameRequiredError();
-    }
-
+  private cachedGetAllowListByUsername = cache(async (username: string): Promise<IUserAllowList> => {
     const user = await this.repository.getByUsername(username);
     if (!user) throw new userNotFoundError();
 
@@ -77,13 +74,17 @@ export class UserService {
       classes: list?.[0].map((item) => item.id) ?? [],
       classSubjects: list?.[1] ?? [],
     };
-  }
+  });
 
-  async getProfileByUsername(username: string): Promise<IUserProfile> {
+  async getAllowListByUsername(username: string): Promise<IUserAllowList> {
     if (!username) {
       throw new usernameRequiredError();
     }
 
+    return this.cachedGetAllowListByUsername(username);
+  }
+
+  private cachedGetProfileByUsername = cache(async (username: string): Promise<IUserProfile> => {
     const user = await this.repository.getProfileByUsername(username);
     if (!user) {
       throw new userNotFoundError();
@@ -109,6 +110,14 @@ export class UserService {
           academicYear: cls.gradeLevel.academicYear,
         })) ?? [],
     };
+  });
+
+  async getProfileByUsername(username: string): Promise<IUserProfile> {
+    if (!username) {
+      throw new usernameRequiredError();
+    }
+
+    return this.cachedGetProfileByUsername(username);
   }
 
   async toggleActiveState(username: string, state: boolean) {

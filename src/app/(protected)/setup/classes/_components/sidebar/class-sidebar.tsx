@@ -23,9 +23,11 @@ export default async function ClassSidebar() {
   let streams: IStreamListItem[] | null = null;
 
   try {
-    activeYear = await rpcClient.academicYear.getActiveYear();
+    [activeYear, streams] = await Promise.all([
+      rpcClient.academicYear.getActiveYear(),
+      rpcClient.stream.getList({ search: null }),
+    ]);
     grades = await rpcClient.grade.getListWithClasses({ yearId: activeYear.id });
-    streams = await rpcClient.stream.getList({ search: null });
   } catch {
     redirect("/setup");
   }

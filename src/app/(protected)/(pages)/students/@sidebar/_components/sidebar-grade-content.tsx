@@ -39,7 +39,7 @@ export default async function SidebarGradeContent() {
     <>
       <SidebarHeader>
         <TypographyH1>Students</TypographyH1>
-        <YearBatchSelectorDialog />
+        <YearBatchSelectorDialog initialYear={year} initialBatch={batch} />
       </SidebarHeader>
       <SidebarContent>
         {year && (

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import {
   activeYearNotFoundError,
   yearIdRequiredError,
@@ -18,23 +19,35 @@ import z from "zod";
 export class AcademicYearsService {
   constructor(private repository: AcademicYearsRepository) {}
 
-  async getList({ search }: Pick<IQueryParams, "search">): Promise<IAcademicYear[]> {
+  private cachedGetList = cache(async (search: string): Promise<IAcademicYear[]> => {
     return (await this.repository.getList({ search })).sort((a, b) =>
       b.name.localeCompare(a.name, undefined, { numeric: true }),
     );
+  });
+
+  async getList({ search }: Pick<IQueryParams, "search">): Promise<IAcademicYear[]> {
+    return this.cachedGetList(search?.trim() ?? "");
   }
 
-  async getListItemById(yearId: string): Promise<IAcademicYear> {
-    if (!yearId) throw new yearIdRequiredError();
+  private cachedGetListItemById = cache(async (yearId: string): Promise<IAcademicYear> => {
     const year = await this.repository.getListItemById(yearId);
     if (!year) throw new yearNotFoundError();
     return year;
+  });
+
+  async getListItemById(yearId: string): Promise<IAcademicYear> {
+    if (!yearId) throw new yearIdRequiredError();
+    return this.cachedGetListItemById(yearId);
   }
 
-  async getActiveYear(): Promise<IAcademicYear> {
+  private cachedGetActiveYear = cache(async (): Promise<IAcademicYear> => {
     const year = await this.repository.getActiveYear();
     if (!year) throw new activeYearNotFoundError();
     return year;
+  });
+
+  async getActiveYear(): Promise<IAcademicYear> {
+    return this.cachedGetActiveYear();
   }
 
   async create(data: z.infer<typeof academicYearSchema>) {

@@ -4,7 +4,7 @@ import { ReactNode, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import {
   ArrowLeftIcon,
@@ -206,11 +206,13 @@ function NavbarTabs({ user, defaultYearId }: { user: IUserProfile; defaultYearId
 
 export default function AppNavbar({ user, defaultYearId }: AppNavbarProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { theme, setTheme } = useTheme();
 
   const logoutMutation = useMutation(
     rpcTanStack.auth.logout.mutationOptions({
       onSuccess: () => {
+        queryClient.clear();
         toast.success("Signed out successfully");
         router.push("/login");
         router.refresh();

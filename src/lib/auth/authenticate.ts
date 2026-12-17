@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/ApiError";
@@ -60,7 +61,7 @@ export async function authenticateWithRefresh(): Promise<AuthPayload | null> {
 /**
  * Reads and verifies the access token only. No refreshing
  */
-export async function getAuthPayload(): Promise<AuthPayload | null> {
+export const getAuthPayload = cache(async (): Promise<AuthPayload | null> => {
   const cookieStore = await cookies();
 
   const accessToken = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
@@ -77,7 +78,7 @@ export async function getAuthPayload(): Promise<AuthPayload | null> {
   } catch {
     return null;
   }
-}
+});
 
 function checkRoles(user: AuthPayload, requiredRoles: IUserRoles): boolean {
   let hasAccess = false;

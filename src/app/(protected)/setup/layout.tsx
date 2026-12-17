@@ -48,8 +48,6 @@ export default function SetupLayout({ children }: LayoutProps<"/setup">) {
     isPending: isPendingAllowList,
   } = useQuery(
     rpcTanStack.user.getAllowList.queryOptions({
-      staleTime: 0,
-      gcTime: 0,
       retry: false,
     }),
   );
@@ -67,10 +65,7 @@ export default function SetupLayout({ children }: LayoutProps<"/setup">) {
   }, [allowList, isPendingAllowList]);
 
   const { data: activeYear = null, isPending: isLoadingYear } = useQuery(
-    rpcTanStack.academicYear.getActiveYear.queryOptions({
-      gcTime: 0,
-      staleTime: 0,
-    }),
+    rpcTanStack.academicYear.getActiveYear.queryOptions(),
   );
 
   const sidebarItems = [

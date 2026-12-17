@@ -9,6 +9,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 2 * 60 * 1000,
+            gcTime: 10 * 60 * 1000,
+            refetchOnWindowFocus: false,
+          },
+        },
         queryCache: new QueryCache({
           // show a global error toast if any error occured while fetching and those errors are defined
           onError(error) {

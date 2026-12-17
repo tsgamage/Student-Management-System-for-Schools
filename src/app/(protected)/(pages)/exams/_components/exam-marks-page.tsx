@@ -450,8 +450,6 @@ export function ExamMarksPage({
 
   const { data: allowList, isPending: isPendingAllowList } = useQuery(
     rpcTanStack.user.getAllowList.queryOptions({
-      staleTime: 0,
-      gcTime: 0,
       retry: false,
     }),
   );

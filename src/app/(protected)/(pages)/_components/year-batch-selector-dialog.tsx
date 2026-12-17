@@ -22,9 +22,11 @@ interface Props {
     year?: boolean;
     batch?: boolean;
   };
+  initialYear?: { id: string; name: string } | null;
+  initialBatch?: { id: string; name: string } | null;
 }
 
-export default function YearBatchSelectorDialog({ allow }: Props) {
+export default function YearBatchSelectorDialog({ allow, initialYear, initialBatch }: Props) {
   const allowYear = allow?.year ?? true;
   const allowBatch = allow?.batch ?? true;
 
@@ -40,7 +42,7 @@ export default function YearBatchSelectorDialog({ allow }: Props) {
     refetch: refetchYearList,
   } = useQuery(
     rpcTanStack.academicYear.getlist.queryOptions({
-      enabled: allowYear,
+      enabled: open && allowYear,
       input: { search: "" },
     }),
   );
@@ -49,11 +51,11 @@ export default function YearBatchSelectorDialog({ allow }: Props) {
     queries: [
       rpcTanStack.batch.getList.queryOptions({
         input: { search: null, type: "ol" },
-        enabled: allowBatch,
+        enabled: open && allowBatch && section === "batches",
       }),
       rpcTanStack.batch.getList.queryOptions({
         input: { search: null, type: "al" },
-        enabled: allowBatch,
+        enabled: open && allowBatch && section === "batches",
       }),
     ],
     combine: (result) => {
@@ -64,10 +66,13 @@ export default function YearBatchSelectorDialog({ allow }: Props) {
     },
   });
 
-  const selectedYear = yearList.find((year) => year.id === yearId);
-  const selectedBatch = Object.values(batchLists)
-    .flat()
-    .find((batch) => batch.id === batchId);
+  const selectedYear =
+    yearList.find((year) => year.id === yearId) ?? (initialYear && initialYear.id === yearId ? initialYear : undefined);
+  const selectedBatch =
+    Object.values(batchLists)
+      .flat()
+      .find((batch) => batch.id === batchId) ??
+    (initialBatch && initialBatch.id === batchId ? initialBatch : undefined);
 
   useEffect(() => {
     // Remove the batch id if both exists in same time
@@ -77,7 +82,7 @@ export default function YearBatchSelectorDialog({ allow }: Props) {
     }
 
     // set default if both absent
-    if (!yearId && !batchId) {
+    if (!yearId && !batchId && yearList.length > 0) {
       const currentYear = yearList.find((year) => year.isCurrent);
       if (currentYear) {
         setParsers({ yearId: currentYear.id });

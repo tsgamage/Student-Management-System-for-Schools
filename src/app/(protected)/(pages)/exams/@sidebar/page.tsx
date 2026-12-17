@@ -20,9 +20,11 @@ export default async function page({ searchParams }: PageProps<"/exams">) {
   let selectedClassItem = null;
 
   try {
-    if (yearId) yearData = await rpcClient.academicYear.getListItemById({ id: yearId });
-    if (yearId) gradeList = await rpcClient.grade.getList({ yearId, search: null });
-    if (classId) selectedClassItem = await rpcClient.class.getById({ id: classId });
+    [yearData, gradeList, selectedClassItem] = await Promise.all([
+      yearId ? rpcClient.academicYear.getListItemById({ id: yearId }) : Promise.resolve(null),
+      yearId ? rpcClient.grade.getList({ yearId, search: null }) : Promise.resolve([]),
+      classId ? rpcClient.class.getById({ id: classId }) : Promise.resolve(null),
+    ]);
   } catch {
     redirect("/");
   }
@@ -43,7 +45,7 @@ export default async function page({ searchParams }: PageProps<"/exams">) {
 
   const renderSidebarContent = () => {
     if (showGrades) {
-      return <SidebarGradeContent grades={gradeList} />;
+      return <SidebarGradeContent grades={gradeList} year={yearData} />;
     }
 
     if (showClasses) {

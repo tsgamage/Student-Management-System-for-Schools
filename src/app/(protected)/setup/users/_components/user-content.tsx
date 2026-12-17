@@ -20,11 +20,13 @@ export default async function UserContent() {
   const status = userFilterCache.get("status");
   const search = filterCache.get("search");
 
-  const {
-    data: allowList,
-    error: allowListError,
-    definedError: allowListErrorDefined,
-  } = await safe(rpcClient.user.getAllowList());
+  const [
+    { data: allowList, error: allowListError, definedError: allowListErrorDefined },
+    { data: users, error, definedError },
+  ] = await Promise.all([
+    safe(rpcClient.user.getAllowList()),
+    safe(rpcClient.user.getList({ search, role, status })),
+  ]);
 
   if (allowListError) {
     return (
@@ -35,8 +37,6 @@ export default async function UserContent() {
       />
     );
   }
-
-  const { data: users, error, definedError } = await safe(rpcClient.user.getList({ search, role, status }));
 
   if (error) {
     return (
